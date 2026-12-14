@@ -7,7 +7,12 @@
 
   var config = {};
   var productos = [];
+  var promos = [];
   var carrito = {};
+
+  function buscarItem(nombre) {
+    return promos.concat(productos).filter(function (p) { return p.nombre === nombre; })[0];
+  }
   var categoriaActiva = "Todos";
 
   var $ = function (id) { return document.getElementById(id); };
@@ -57,25 +62,35 @@
       return respuesta.text();
     }).then(function (texto) {
       if (/^\s*<(!doctype|html)/i.test(texto)) throw new Error("La Sheet no está compartida con el enlace");
-      return leerCSV(texto);
+      return texto;
     });
   }
 
   function cargarDatos() {
     if (!sheetId) {
       var ejemplo = window.DATOS_EJEMPLO || { config: {}, productos: [] };
-      return Promise.resolve({ config: ejemplo.config, productos: ejemplo.productos });
+      return Promise.resolve({ config: ejemplo.config, productos: ejemplo.productos, promos: ejemplo.promos });
     }
+    var opcional = function () { return ""; };
     return Promise.all([
       traerHoja(ajustes.hojaProductos || "Productos"),
-      traerHoja(ajustes.hojaConfig || "Config").catch(function () { return []; })
-    ]).then(function (hojas) {
+      traerHoja(ajustes.hojaConfig || "Config").catch(opcional),
+      traerHoja(ajustes.hojaPromos || "Promos").catch(opcional)
+    ]).then(function (textos) {
+      // Si una pestaña no existe, Google devuelve la primera: en ese caso se ignora.
+      var existe = function (texto) { return texto && texto !== textos[0]; };
       var configLeida = {};
-      hojas[1].forEach(function (fila) {
-        var clave = normalizar(fila[0]);
-        if (clave && clave !== "clave") configLeida[clave] = (fila[1] || "").trim();
-      });
-      return { config: configLeida, productos: filasAObjetos(hojas[0]) };
+      if (existe(textos[1])) {
+        leerCSV(textos[1]).forEach(function (fila) {
+          var clave = normalizar(fila[0]);
+          if (clave && clave !== "clave") configLeida[clave] = (fila[1] || "").trim();
+        });
+      }
+      return {
+        config: configLeida,
+        productos: filasAObjetos(leerCSV(textos[0])),
+        promos: existe(textos[2]) ? filasAObjetos(leerCSV(textos[2])) : []
+      };
     });
   }
 
@@ -195,8 +210,19 @@
     $("estado").textContent = lista.length ? "" : "No hay productos para mostrar.";
     $("estado").hidden = lista.length > 0;
 
-    lista.forEach(function (producto) {
-      var tarjeta = crear("article", "tarjeta");
+    lista.forEach(function (producto) { grilla.appendChild(crearTarjeta(producto, "tarjeta")); });
+  }
+
+  function dibujarPromos() {
+    var contenedor = $("grilla-promos");
+    contenedor.textContent = "";
+    $("promos").hidden = promos.length === 0;
+    $("titulo-promos").textContent = config.titulo_promos || "Promos y combos";
+    promos.forEach(function (promo) { contenedor.appendChild(crearTarjeta(promo, "tarjeta promo")); });
+  }
+
+  function crearTarjeta(producto, clase) {
+      var tarjeta = crear("article", clase);
       var foto = crear("div", "foto");
       var inicial = crear("span", "inicial", producto.nombre.charAt(0).toUpperCase());
       var imagen = urlImagen(producto.imagen);
@@ -218,7 +244,12 @@
 
       var fila = crear("div", "fila");
       var precio = leerPrecio(producto.precio);
-      fila.appendChild(crear("span", "precio", precio === null ? "Consultar" : formatearPrecio(precio)));
+      var precios = crear("span", "precio", precio === null ? "Consultar" : formatearPrecio(precio));
+      var precioAntes = leerPrecio(producto.precio_antes);
+      if (precio !== null && precioAntes > precio) {
+        precios.appendChild(crear("s", "precio-antes", formatearPrecio(precioAntes)));
+      }
+      fila.appendChild(precios);
 
       if (modoPedido() && precio !== null) {
         var agregar = crear("button", "boton-agregar", "Agregar");
@@ -236,8 +267,7 @@
         }
       }
       tarjeta.appendChild(fila);
-      grilla.appendChild(tarjeta);
-    });
+      return tarjeta;
   }
 
   // ---------- Pedido ----------
@@ -249,8 +279,8 @@
   function recuperarCarrito() {
     try { carrito = JSON.parse(localStorage.getItem(claveCarrito)) || {}; } catch (e) { carrito = {}; }
     Object.keys(carrito).forEach(function (nombre) {
-      var existe = productos.some(function (p) { return p.nombre === nombre && leerPrecio(p.precio) !== null; });
-      if (!existe || !(carrito[nombre] > 0)) delete carrito[nombre];
+      var item = buscarItem(nombre);
+      if (!item || leerPrecio(item.precio) === null || !(carrito[nombre] > 0)) delete carrito[nombre];
     });
   }
 
@@ -268,7 +298,7 @@
     var lineas = [];
 
     Object.keys(carrito).forEach(function (nombre) {
-      var producto = productos.filter(function (p) { return p.nombre === nombre; })[0];
+      var producto = buscarItem(nombre);
       var precio = leerPrecio(producto.precio);
       var cantidad = carrito[nombre];
       total += precio * cantidad;
@@ -360,9 +390,12 @@
 
   cargarDatos().then(function (datos) {
     config = datos.config || {};
-    productos = (datos.productos || []).filter(function (p) { return p.nombre && esVisible(p); });
+    var mostrables = function (p) { return p.nombre && esVisible(p); };
+    productos = (datos.productos || []).filter(mostrables);
+    promos = (datos.promos || []).filter(mostrables);
     aplicarConfig();
     recuperarCarrito();
+    dibujarPromos();
     dibujarCategorias();
     dibujarGrilla();
     dibujarCarrito();

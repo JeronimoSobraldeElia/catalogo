@@ -16,6 +16,11 @@ window.DATOS_EJEMPLO = {
     aviso: "Cápsula Navidad disponible · Datos de ejemplo",
     pie: "Diseño e impresión 3D"
   },
+  promos: [
+    { nombre: "Combo Navidad", descripcion: "Árbol luminoso + Set de esferas texturadas.", precio: "27000", precio_antes: "30500", imagen: "", visible: "si", etiqueta: "Combo" },
+    { nombre: "Dúo de floreros", descripcion: "Florero Onda + Florero Arco.", precio: "25000", precio_antes: "28500", imagen: "", visible: "si", etiqueta: "Combo" },
+    { nombre: "Combo mesa", descripcion: "Portavelas Duna + Bandeja Hoja.", precio: "14000", precio_antes: "16100", imagen: "", visible: "si", etiqueta: "Promo" }
+  ],
   productos: [
     { nombre: "Árbol luminoso", descripcion: "Árbol navideño calado con estrellas, para vela LED.", precio: "18500", categoria: "Navidad", imagen: "", visible: "si", etiqueta: "Nuevo" },
     { nombre: "Pesebre minimalista", descripcion: "Sagrada Familia de líneas simples, tres piezas.", precio: "22000", categoria: "Navidad", imagen: "", visible: "si", etiqueta: "" },

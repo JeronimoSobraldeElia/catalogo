@@ -9,5 +9,6 @@
 window.CATALOGO = {
   sheetId: "1BcpeYb_idjCBFc-C8pYQLPMFih2y2dbPy-e0_ePvL2U",
   hojaProductos: "Productos",
-  hojaConfig: "Config"
+  hojaConfig: "Config",
+  hojaPromos: "Promos"
 };
