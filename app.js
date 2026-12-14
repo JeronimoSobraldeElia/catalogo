@@ -304,9 +304,45 @@
     var mensaje = "Hola! Quiero hacer este pedido:\n" + lineas.join("\n") + "\n\nTotal: " + formatearPrecio(total);
     var link = linkContacto(mensaje);
     var enviar = $("enviar-pedido");
-    enviar.textContent = soloDigitos(config.whatsapp) ? "Enviar pedido por WhatsApp" : "Consultar por Instagram";
+    var porWhatsapp = Boolean(soloDigitos(config.whatsapp));
+    enviar.textContent = porWhatsapp ? "Enviar pedido por WhatsApp" : "Copiar pedido y abrir Instagram";
     if (link && unidades) { enviar.href = link; enviar.removeAttribute("aria-disabled"); }
     else { enviar.removeAttribute("href"); enviar.setAttribute("aria-disabled", "true"); }
+
+    // Instagram no permite precargar el mensaje: se copia y la persona lo pega en el chat.
+    mensajeParaCopiar = !porWhatsapp && link && unidades ? mensaje : "";
+    var nota = $("nota-pedido");
+    nota.classList.remove("copiado");
+    nota.textContent = "Se copia tu pedido: pegalo en el chat de Instagram y envialo.";
+    nota.hidden = !mensajeParaCopiar;
+  }
+
+  var mensajeParaCopiar = "";
+
+  function copiar(texto) {
+    var copiado = false;
+    try {
+      var area = document.createElement("textarea");
+      area.value = texto;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      copiado = document.execCommand("copy");
+      area.remove();
+    } catch (e) { /* se intenta con la API nueva */ }
+    if (!copiado && navigator.clipboard) {
+      navigator.clipboard.writeText(texto).catch(function () { /* sin permiso */ });
+    }
+  }
+
+  function alEnviarPedido() {
+    if (!mensajeParaCopiar) return;
+    copiar(mensajeParaCopiar);
+    var nota = $("nota-pedido");
+    nota.textContent = "Pedido copiado ✓ Pegalo en el chat de Instagram y envialo.";
+    nota.classList.add("copiado");
   }
 
   function abrirCarrito() { $("carrito").hidden = false; $("fondo-carrito").hidden = false; }
@@ -318,6 +354,7 @@
   $("cerrar-carrito").addEventListener("click", cerrarCarrito);
   $("fondo-carrito").addEventListener("click", cerrarCarrito);
   $("vaciar").addEventListener("click", function () { carrito = {}; guardarCarrito(); dibujarCarrito(); });
+  $("enviar-pedido").addEventListener("click", alEnviarPedido);
   $("buscar").addEventListener("input", dibujarGrilla);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrarCarrito(); });
 
