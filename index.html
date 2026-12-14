@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <div id="aviso" class="aviso" hidden></div>
+
+  <header class="cabecera">
+    <div class="marca">
+      <img id="logo" class="logo" alt="" hidden>
+      <div>
+        <h1 id="nombre">Catálogo</h1>
+        <p id="eslogan" class="eslogan"></p>
+      </div>
+    </div>
+    <div class="acciones">
+      <a id="link-instagram" class="link-red" target="_blank" rel="noopener" hidden>Instagram</a>
+      <button id="abrir-carrito" class="boton-carrito" type="button" hidden>
+        Pedido <span id="contador" class="contador">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="filtros">
+      <input id="buscar" type="search" placeholder="Buscar…" aria-label="Buscar productos">
+      <div id="categorias" class="categorias" role="tablist"></div>
+    </div>
+    <p id="estado" class="estado">Cargando catálogo…</p>
+    <div id="grilla" class="grilla"></div>
+  </main>
+
+  <footer class="pie">
+    <span id="pie-texto"></span>
+  </footer>
+
+  <div id="fondo-carrito" class="fondo-carrito" hidden></div>
+  <aside id="carrito" class="carrito" aria-label="Tu pedido" hidden>
+    <div class="carrito-cabecera">
+      <h2>Tu pedido</h2>
+      <button id="cerrar-carrito" class="cerrar" type="button" aria-label="Cerrar">×</button>
+    </div>
+    <div id="carrito-items" class="carrito-items"></div>
+    <div class="carrito-pie">
+      <div class="total"><span>Total</span><strong id="total">$ 0</strong></div>
+      <a id="enviar-pedido" class="boton-principal" target="_blank" rel="noopener">Enviar pedido</a>
+      <button id="vaciar" class="boton-texto" type="button">Vaciar pedido</button>
+    </div>
+  </aside>
+
+  <script src="config.js"></script>
+  <script src="datos-ejemplo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
